@@ -21,6 +21,14 @@
           "photosPermission": "Разрешите LUNEX доступ к фотографиям, чтобы установить аватар профиля."
         }
       ]
-    ]
+    ],
+    "web": {
+      "bundler": "metro",
+      "output": "static",
+      "name": "LUNEX",
+      "shortName": "LUNEX",
+      "themeColor": "#07110C",
+      "backgroundColor": "#070A09"
+    }
   }
 }
