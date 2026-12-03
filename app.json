@@ -14,7 +14,13 @@
       "package": "com.lunex.messenger"
     },
     "plugins": [
-      "expo-status-bar"
+      "expo-status-bar",
+      [
+        "expo-image-picker",
+        {
+          "photosPermission": "Разрешите LUNEX доступ к фотографиям, чтобы установить аватар профиля."
+        }
+      ]
     ]
   }
 }
