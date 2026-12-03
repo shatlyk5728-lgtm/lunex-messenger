@@ -57,18 +57,21 @@ export default function App() {
   const [adminOpen, setAdminOpen] = useState(false);
   const [avatarUri, setAvatarUri] = useState<string | null>(null);
   const [badgeStyle, setBadgeStyle] = useState<BadgeStyle>("emerald");
+  const [profileLoaded, setProfileLoaded] = useState(false);
   useEffect(() => {
     AsyncStorage.multiGet(["lunex.avatar", "lunex.badge"]).then(items => {
       setAvatarUri(items[0][1]);
       const saved = items[1][1] as BadgeStyle | null;
       if (saved && BADGES.some(item => item.id === saved)) setBadgeStyle(saved);
-    }).catch(() => {});
+      setProfileLoaded(true);
+    }).catch(() => setProfileLoaded(true));
   }, []);
   useEffect(() => {
+    if (!profileLoaded) return;
     if (avatarUri !== null) AsyncStorage.setItem("lunex.avatar", avatarUri).catch(() => {});
     else AsyncStorage.removeItem("lunex.avatar").catch(() => {});
-  }, [avatarUri]);
-  useEffect(() => { AsyncStorage.setItem("lunex.badge", badgeStyle).catch(() => {}); }, [badgeStyle]);
+  }, [avatarUri, profileLoaded]);
+  useEffect(() => { if (profileLoaded) AsyncStorage.setItem("lunex.badge", badgeStyle).catch(() => {}); }, [badgeStyle, profileLoaded]);
   const chooseAvatar = async () => {
     const permission = await ImagePicker.requestMediaLibraryPermissionsAsync();
     if (!permission.granted) {
