@@ -18,6 +18,8 @@ jobs:
         with:
           node-version: 22
       - uses: actions/configure-pages@v5
+        with:
+          enablement: true
       - run: npm install
       - run: npx expo install react-dom react-native-web @expo/metro-runtime
       - run: npx expo export --platform web
@@ -66,7 +68,7 @@ jobs:
       - run: npx expo install react-dom react-native-web @expo/metro-runtime
       - run: npx expo export --platform web
       - run: npm install --no-save electron electron-builder
-      - run: npx electron-builder --win nsis --x64 --config desktop/electron-builder.yml
+      - run: npx electron-builder --win nsis --x64 --config desktop/electron-builder.yml --publish never
       - uses: actions/upload-artifact@v4
         with:
           name: lunex-windows-exe
