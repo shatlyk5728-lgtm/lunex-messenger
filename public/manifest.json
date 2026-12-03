@@ -10,7 +10,7 @@
   "theme_color": "#07110C",
   "icons": [
     {
-      "src": "/icons/lunex.svg",
+      "src": "./icons/lunex.svg",
       "sizes": "any",
       "type": "image/svg+xml",
       "purpose": "any maskable"
