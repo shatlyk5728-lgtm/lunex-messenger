@@ -1,0 +1,17 @@
+{
+  "expo": {
+    "name": "LUNEX",
+    "slug": "lunex-messenger",
+    "version": "1.0.0",
+    "orientation": "portrait",
+    "userInterfaceStyle": "dark",
+    "scheme": "lunex",
+    "ios": {
+      "supportsTablet": false,
+      "bundleIdentifier": "com.lunex.messenger"
+    },
+    "android": {
+      "package": "com.lunex.messenger"
+    }
+  }
+}
