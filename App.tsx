@@ -1,5 +1,5 @@
 import React, { useEffect, useMemo, useState } from "react";
-import { SafeAreaView, StatusBar, View, Text, TextInput, Pressable, ScrollView, StyleSheet, Alert, Image } from "react-native";
+import { SafeAreaView, StatusBar, View, Text, TextInput, Pressable, ScrollView, StyleSheet, Alert, Image, useWindowDimensions } from "react-native";
 import * as ImagePicker from "expo-image-picker";
 import AsyncStorage from "@react-native-async-storage/async-storage";
 
@@ -85,6 +85,27 @@ export default function App() {
   const tabs: Tab[] = ["Chats", "Contacts", "PRIME", "Profile"];
   const tabNames: Record<Tab, string> = { Chats: "Чаты", Contacts: "Контакты", PRIME: "PRIME", Profile: "Профиль" };
 
+  if (width >= 980) return <SafeAreaView style={s.desktopSafe}>
+    <StatusBar barStyle="light-content" backgroundColor={C.bg} />
+    <View style={s.desktopShell}>
+      <View style={s.desktopRail}>
+        <View style={s.desktopBrand}><Brand /></View>
+        {(["Chats", "Contacts", "PRIME", "Profile"] as Tab[]).map(value => <Pressable key={value} onPress={() => setTab(value)} style={[s.desktopNav, tab === value && s.desktopNavActive]}><Text style={[s.desktopNavIcon, tab === value && s.active]}>{value === "Chats" ? "▤" : value === "Contacts" ? "◎" : value === "PRIME" ? "♛" : "◉"}</Text><Text style={[s.desktopNavText, tab === value && s.active]}>{tabNames[value]}</Text></Pressable>)}
+        <View style={s.desktopRailBottom}><Avatar initials="L" uri={avatarUri} /><Text style={s.desktopUser}>LUNEX USER</Text></View>
+      </View>
+      <View style={s.desktopListPane}>
+        <View style={s.desktopPaneHeader}><Text style={s.desktopPaneTitle}>{tab === "Chats" ? "Сообщения" : tabNames[tab]}</Text><Pressable style={s.addButton} onPress={() => Alert.alert("Новый чат", "Поиск пользователей появится после подключения сервера.")}><Text style={s.addText}>＋</Text></Pressable></View>
+        <View style={s.searchBox}><Text style={s.searchIcon}>⌕</Text><TextInput value={query} onChangeText={setQuery} placeholder="Поиск" placeholderTextColor={C.muted} style={s.searchInput} /></View>
+        {tab === "Chats" ? <ScrollView>{filtered.map(item => <Pressable key={item.id} onPress={() => setSelectedChatId(item.id)} style={[s.desktopChatRow, selectedChatId === item.id && s.desktopChatSelected]}><Avatar initials={item.initials} online={item.online}/><View style={s.chatCopy}><View style={s.rowBetween}><Text style={s.chatName}>{item.name}</Text><Text style={s.time}>{item.time}</Text></View><Text numberOfLines={1} style={s.message}>{item.message}</Text></View></Pressable>)}</ScrollView> : <View style={s.desktopEmpty}><Text style={s.body}>Этот раздел будет доступен здесь.</Text></View>}
+      </View>
+      <View style={s.desktopConversation}>
+        <View style={s.desktopChatHeader}><Avatar initials={selectedChat.initials} online={selectedChat.online}/><View style={s.chatCopy}><Text style={s.chatName}>{selectedChat.name}</Text><Text style={s.message}>{selectedChat.online ? "в сети" : "был(а) недавно"}</Text></View><Text style={s.desktopHeaderAction}>⌕   ⋮</Text></View>
+        <View style={s.desktopMessages}><View style={s.desktopDay}><Text style={s.desktopDayText}>СЕГОДНЯ</Text></View><View style={s.desktopEmptyChat}><Text style={s.desktopEmptyIcon}>✦</Text><Text style={s.desktopEmptyTitle}>Ваше пространство общения</Text><Text style={s.body}>Выберите диалог и оставайтесь на связи.</Text><Text style={s.desktopDemoNote}>Предпросмотр интерфейса · реальные сообщения подключаются к серверу</Text></View></View>
+        <View style={s.desktopComposer}><Text style={s.desktopComposerIcon}>＋</Text><Text style={s.desktopComposerPlaceholder}>Написать сообщение…</Text><Text style={s.desktopComposerIcon}>☺</Text><View style={s.desktopSend}><Text style={s.desktopSendText}>➤</Text></View></View>
+      </View>
+      <View style={s.desktopInfoPane}><Text style={s.desktopInfoLabel}>ПРОФИЛЬ</Text><View style={s.desktopInfoAvatar}><Avatar initials={selectedChat.initials} large /></View><Text style={s.desktopInfoName}>{selectedChat.name}</Text><Text style={s.desktopInfoStatus}>{selectedChat.online ? "● В сети" : "Недавно был(а) в сети"}</Text><View style={s.desktopInfoDivider}/><Text style={s.desktopInfoLabel}>ИНФОРМАЦИЯ</Text><Text style={s.desktopInfoMuted}>Здесь будут сведения о контакте, общие медиафайлы и настройки чата.</Text><View style={s.desktopInfoCard}><Text style={s.desktopInfoCardTitle}>LUNEX PRIME</Text><Text style={s.desktopInfoMuted}>Особый стиль общения</Text></View><View style={s.desktopInfoFooter}><Text style={s.prototype}>SECURE · PRIVATE · CONNECTED</Text></View></View>
+    </View>
+  </SafeAreaView>;
   return <SafeAreaView style={s.safe}>
     <StatusBar barStyle="light-content" backgroundColor={C.bg} />
     <View style={s.container}>
