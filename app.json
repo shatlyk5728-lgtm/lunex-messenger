@@ -29,6 +29,9 @@
       "shortName": "LUNEX",
       "themeColor": "#07110C",
       "backgroundColor": "#070A09"
+    },
+    "experiments": {
+      "baseUrl": "/lunex-messenger"
     }
   }
 }
