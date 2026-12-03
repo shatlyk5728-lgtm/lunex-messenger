@@ -1,0 +1,19 @@
+{
+  "name": "LUNEX Messenger",
+  "short_name": "LUNEX",
+  "description": "LUNEX — stay connected",
+  "start_url": ".",
+  "scope": ".",
+  "display": "standalone",
+  "orientation": "portrait",
+  "background_color": "#070A09",
+  "theme_color": "#07110C",
+  "icons": [
+    {
+      "src": "/icons/lunex.svg",
+      "sizes": "any",
+      "type": "image/svg+xml",
+      "purpose": "any maskable"
+    }
+  ]
+}
