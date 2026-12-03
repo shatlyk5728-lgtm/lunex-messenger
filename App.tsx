@@ -1,5 +1,7 @@
-import React, { useMemo, useState } from "react";
-import { SafeAreaView, StatusBar, View, Text, TextInput, Pressable, ScrollView, StyleSheet, Alert } from "react-native";
+import React, { useEffect, useMemo, useState } from "react";
+import { SafeAreaView, StatusBar, View, Text, TextInput, Pressable, ScrollView, StyleSheet, Alert, Image } from "react-native";
+import * as ImagePicker from "expo-image-picker";
+import AsyncStorage from "@react-native-async-storage/async-storage";
 
 type Tab = "Chats" | "Contacts" | "PRIME" | "Profile";
 type Chat = { id: string; name: string; message: string; time: string; unread?: number; initials: string; online?: boolean };
@@ -29,8 +31,18 @@ function Brand() {
 function Header({ subtitle, action }: { subtitle: string; action?: () => void }) {
   return <View style={s.header}><View><Brand /><Text style={s.headerSubtitle}>{subtitle}</Text></View>{action ? <Pressable onPress={action} style={s.addButton}><Text style={s.addText}>＋</Text></Pressable> : null}</View>;
 }
-function Avatar({ initials, online, large }: { initials: string; online?: boolean; large?: boolean }) {
-  return <View style={[s.avatar, large && s.avatarLarge]}><Text style={[s.avatarText, large && s.avatarTextLarge]}>{initials}</Text>{online ? <View style={s.onlineDot} /> : null}</View>;
+type BadgeStyle = "emerald" | "silver" | "gold" | "violet";
+const BADGES: { id: BadgeStyle; label: string; symbol: string }[] = [
+  { id: "emerald", label: "Изумруд", symbol: "✦" },
+  { id: "silver", label: "Серебро", symbol: "✓" },
+  { id: "gold", label: "Золото", symbol: "♛" },
+  { id: "violet", label: "Аметист", symbol: "◆" },
+];
+function PrimeBadge({ variant }: { variant: BadgeStyle }) {
+  return <View style={[s.primeBadge, s["badge_" + variant]]}><Text style={s.primeBadgeText}>{variant === "silver" ? "✓" : variant === "gold" ? "♛" : variant === "violet" ? "◆" : "✦"}</Text></View>;
+}
+function Avatar({ initials, online, large, uri }: { initials: string; online?: boolean; large?: boolean; uri?: string | null }) {
+  return <View style={[s.avatar, large && s.avatarLarge, uri && s.avatarPhoto]}>{uri ? <Image source={{ uri }} style={s.avatarImage} /> : <Text style={[s.avatarText, large && s.avatarTextLarge]}>{initials}</Text>}{online ? <View style={s.onlineDot} /> : null}</View>;
 }
 function ChatRow({ item }: { item: Chat }) {
   return <Pressable onPress={() => Alert.alert(item.name, "Чаты подключим на следующем этапе разработки.")} style={s.chatRow}><Avatar initials={item.initials} online={item.online} /><View style={s.chatCopy}><View style={s.rowBetween}><Text numberOfLines={1} style={s.chatName}>{item.name}</Text><Text style={s.time}>{item.time}</Text></View><View style={s.rowBetween}><Text numberOfLines={1} style={s.message}>{item.message}</Text>{item.unread ? <View style={s.unread}><Text style={s.unreadText}>{item.unread}</Text></View> : null}</View></View></Pressable>;
@@ -43,6 +55,29 @@ export default function App() {
   const [tab, setTab] = useState<Tab>("Chats");
   const [query, setQuery] = useState("");
   const [adminOpen, setAdminOpen] = useState(false);
+  const [avatarUri, setAvatarUri] = useState<string | null>(null);
+  const [badgeStyle, setBadgeStyle] = useState<BadgeStyle>("emerald");
+  useEffect(() => {
+    AsyncStorage.multiGet(["lunex.avatar", "lunex.badge"]).then(items => {
+      setAvatarUri(items[0][1]);
+      const saved = items[1][1] as BadgeStyle | null;
+      if (saved && BADGES.some(item => item.id === saved)) setBadgeStyle(saved);
+    }).catch(() => {});
+  }, []);
+  useEffect(() => {
+    if (avatarUri !== null) AsyncStorage.setItem("lunex.avatar", avatarUri).catch(() => {});
+    else AsyncStorage.removeItem("lunex.avatar").catch(() => {});
+  }, [avatarUri]);
+  useEffect(() => { AsyncStorage.setItem("lunex.badge", badgeStyle).catch(() => {}); }, [badgeStyle]);
+  const chooseAvatar = async () => {
+    const permission = await ImagePicker.requestMediaLibraryPermissionsAsync();
+    if (!permission.granted) {
+      Alert.alert("Нужен доступ к фото", "Разреши LUNEX выбирать фотографии в настройках iPhone или Android.");
+      return;
+    }
+    const result = await ImagePicker.launchImageLibraryAsync({ mediaTypes: ["images"], allowsEditing: true, aspect: [1, 1], quality: 0.85 });
+    if (!result.canceled && result.assets[0]?.uri) setAvatarUri(result.assets[0].uri);
+  };
   const filtered = useMemo(() => CHATS.filter(x => (x.name + x.message).toLowerCase().includes(query.toLowerCase())), [query]);
   const tabs: Tab[] = ["Chats", "Contacts", "PRIME", "Profile"];
   const tabNames: Record<Tab, string> = { Chats: "Чаты", Contacts: "Контакты", PRIME: "PRIME", Profile: "Профиль" };
@@ -78,7 +113,15 @@ export default function App() {
           <View style={s.primeStamp}><Text style={s.primeStampText}>A MORE PERSONAL EXPERIENCE</Text></View>
         </View><Text style={s.smallNote}>Подписка пока находится в разработке. Оплата и выдача PRIME появятся после подключения сервера.</Text>
       </ScrollView> : <ScrollView contentContainerStyle={s.scrollContent} showsVerticalScrollIndicator={false}>
-        <View style={s.profileTop}><Avatar initials="L" large /><Text style={s.profileName}>Ваш профиль</Text><Text style={s.body}>Настройте свой профиль LUNEX.</Text><View style={s.phonePill}><Text style={s.phoneText}>PHONE SIGN-IN  ·  +993</Text></View></View>
+        <View style={s.profileTop}>
+          <Pressable onPress={chooseAvatar} style={s.avatarPicker}><Avatar initials="L" large uri={avatarUri} /><View style={s.cameraBadge}><Text style={s.cameraBadgeText}>＋</Text></View></Pressable>
+          <Text style={s.profileName}>Ваш профиль</Text>
+          <Text style={s.body}>Нажмите на фото, чтобы выбрать свою аватарку.</Text>
+          <View style={s.profileBadgeLine}><Text style={s.profileNameSmall}>Значок PRIME</Text><PrimeBadge variant={badgeStyle} /></View>
+          <Text style={s.badgeHint}>Выберите оформление значка для предварительного просмотра</Text>
+          <View style={s.badgeChoices}>{BADGES.map(item => <Pressable key={item.id} onPress={() => setBadgeStyle(item.id)} style={[s.badgeChoice, badgeStyle === item.id && s.badgeChoiceActive]}><PrimeBadge variant={item.id} /><Text style={s.badgeChoiceText}>{item.label}</Text></Pressable>)}</View>
+          <View style={s.phonePill}><Text style={s.phoneText}>PHONE SIGN-IN  ·  +993</Text></View>
+        </View>
         <SectionTitle title="Аккаунт" /><View style={s.settingsCard}><Text style={s.settingTitle}>Номер телефона</Text><Text style={s.settingValue}>Будет добавлен при регистрации</Text><View style={s.separator} /><Text style={s.settingTitle}>Статус подписки</Text><Text style={s.settingValue}>Обычный аккаунт</Text></View>
         <SectionTitle title="Для команды" /><Pressable onPress={() => setAdminOpen(true)} style={s.adminEntry}><View style={s.adminIcon}><Text style={s.adminIconText}>♛</Text></View><View style={s.chatCopy}><Text style={s.chatName}>Панель администратора</Text><Text style={s.message}>Управление PRIME и администраторами</Text></View><Text style={s.contactArrow}>›</Text></Pressable>
         <Text style={s.smallNote}>Панель показана как предварительный макет. Доступ будет проверяться сервером после настройки аккаунтов.</Text>
@@ -111,6 +154,9 @@ const s = StyleSheet.create({
   primeWord: { color: C.silver, fontSize: 17, fontWeight: "300", letterSpacing: 7, marginTop: 26 }, primeName: { color: C.gold, fontSize: 42, fontWeight: "900", letterSpacing: 5, marginTop: 1 }, primeDescription: { color: C.silver, fontSize: 12, lineHeight: 19, marginTop: 12 }, primeLine: { height: 1, backgroundColor: "#5A5139", marginVertical: 20 },
   featureRow: { flexDirection: "row", alignItems: "center", marginBottom: 14, gap: 10 }, featureCheck: { color: C.gold, fontSize: 15 }, featureText: { color: C.white, fontSize: 12 }, primeStamp: { borderWidth: 1, borderColor: "#5A5139", borderRadius: 10, padding: 11, alignItems: "center", marginTop: 8 }, primeStampText: { color: C.gold, fontSize: 8, letterSpacing: 1.6, fontWeight: "700" },
   smallNote: { color: C.muted, fontSize: 10, lineHeight: 16, marginTop: 13, textAlign: "center" }, profileTop: { alignItems: "center", paddingVertical: 22 }, profileName: { color: C.white, fontSize: 22, fontWeight: "800" }, phonePill: { backgroundColor: C.panel2, borderRadius: 20, paddingHorizontal: 14, paddingVertical: 9, marginTop: 17 }, phoneText: { color: C.green, fontSize: 9, letterSpacing: 1.2, fontWeight: "800" },
+  avatarPicker: { position: "relative", marginBottom: 15 }, avatarPhoto: { overflow: "hidden" }, avatarImage: { width: "100%", height: "100%", borderRadius: 30 }, cameraBadge: { position: "absolute", right: -3, bottom: 8, width: 27, height: 27, borderRadius: 14, backgroundColor: C.green, borderWidth: 2, borderColor: C.bg, alignItems: "center", justifyContent: "center" }, cameraBadgeText: { color: C.bg, fontSize: 17, fontWeight: "900" },
+  profileBadgeLine: { flexDirection: "row", alignItems: "center", gap: 8, marginTop: 16 }, profileNameSmall: { color: C.silver, fontSize: 11, fontWeight: "700" }, badgeHint: { color: C.muted, fontSize: 9, marginTop: 7 }, badgeChoices: { flexDirection: "row", gap: 8, marginTop: 11, flexWrap: "wrap", justifyContent: "center" }, badgeChoice: { flexDirection: "row", alignItems: "center", gap: 5, paddingHorizontal: 9, paddingVertical: 7, borderRadius: 12, borderWidth: 1, borderColor: C.line, backgroundColor: C.panel }, badgeChoiceActive: { borderColor: C.green, backgroundColor: C.greenDark }, badgeChoiceText: { color: C.silver, fontSize: 9, fontWeight: "700" },
+  primeBadge: { width: 21, height: 21, borderRadius: 11, alignItems: "center", justifyContent: "center", borderWidth: 1 }, primeBadgeText: { fontSize: 12, fontWeight: "900", color: "#07110C" }, badge_emerald: { backgroundColor: "#42D99A", borderColor: "#9AF0C9" }, badge_silver: { backgroundColor: "#D5E0E2", borderColor: "#FFFFFF" }, badge_gold: { backgroundColor: "#D9B967", borderColor: "#F6E2A6" }, badge_violet: { backgroundColor: "#B89BEF", borderColor: "#E3D7FF" },
   settingsCard: { backgroundColor: C.panel, borderRadius: 17, borderWidth: 1, borderColor: C.line, padding: 15, marginBottom: 18 }, settingTitle: { color: C.white, fontSize: 12, fontWeight: "700" }, settingValue: { color: C.muted, fontSize: 10, marginTop: 4 }, separator: { height: 1, backgroundColor: C.line, marginVertical: 13 },
   adminEntry: { flexDirection: "row", alignItems: "center", backgroundColor: C.panel, borderRadius: 17, borderWidth: 1, borderColor: C.line, padding: 13 }, adminIcon: { width: 42, height: 42, borderRadius: 14, backgroundColor: "#302A1C", alignItems: "center", justifyContent: "center", marginRight: 11 }, adminIconText: { color: C.gold, fontSize: 22 },
   backButton: { paddingVertical: 10 }, backText: { color: C.green, fontSize: 12, fontWeight: "700" }, adminHero: { backgroundColor: C.panel, borderRadius: 23, borderWidth: 1, borderColor: C.line, padding: 20, marginBottom: 15 }, adminCard: { backgroundColor: C.panel, borderRadius: 18, borderWidth: 1, borderColor: C.line, padding: 15, marginBottom: 16 },
