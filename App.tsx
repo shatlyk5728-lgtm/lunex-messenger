@@ -1,218 +1,119 @@
 import React, { useMemo, useState } from "react";
-import {
-  SafeAreaView,
-  StatusBar,
-  View,
-  Text,
-  TextInput,
-  FlatList,
-  Pressable,
-  StyleSheet,
-} from "react-native";
+import { SafeAreaView, StatusBar, View, Text, TextInput, Pressable, ScrollView, StyleSheet, Alert } from "react-native";
 
-type Tab = "Chats" | "Contacts" | "Profile";
+type Tab = "Chats" | "Contacts" | "PRIME" | "Profile";
+type Chat = { id: string; name: string; message: string; time: string; unread?: number; initials: string; online?: boolean };
 
-type Chat = {
-  id: string;
-  name: string;
-  message: string;
-  time: string;
-  unread?: number;
-  initials: string;
-  online?: boolean;
+const C = {
+  bg: "#070A09", panel: "#101714", panel2: "#17221C", green: "#36D99A",
+  greenDark: "#123D2D", white: "#F4F7F5", muted: "#8C9B93", line: "#24352C",
+  silver: "#C7D1CC", gold: "#D8BD78",
 };
-
-const COLORS = {
-  background: "#050907",
-  surface: "#0D1711",
-  surface2: "#14231A",
-  green: "#20E879",
-  greenSoft: "#123D28",
-  white: "#F4F7F5",
-  muted: "#8B9A91",
-  border: "#1C3024",
-};
-
-const INITIAL_CHATS: Chat[] = [
+const CHATS: Chat[] = [
   { id: "1", name: "Merdan", message: "Salam! Nähili?", time: "09:42", unread: 2, initials: "M", online: true },
   { id: "2", name: "Aýlar", message: "Surat iberdim 📷", time: "08:17", initials: "A", online: true },
-  { id: "3", name: "Dostlar topary", message: "Serdar: Ertir görüşýärismi?", time: "Ýat", unread: 5, initials: "DT" },
-  { id: "4", name: "Maksat", message: "Sag bol!", time: "Düýn", initials: "M" },
-  { id: "5", name: "Maşgala ❤️", message: "Eje: Öýde hemmesi gowy", time: "Duş", initials: "❤️" },
+  { id: "3", name: "Dostlar topary", message: "Serdar: Ertir görüşýärismi?", time: "Düýn", unread: 5, initials: "DT" },
+  { id: "4", name: "Maksat", message: "Sag bol!", time: "Duşenbe", initials: "M" },
+  { id: "5", name: "Maşgala ❤️", message: "Eje: Öýde hemmesi gowy", time: "Ýekşenbe", initials: "❤" },
+];
+const CONTACTS = [
+  { name: "Merdan", status: "Online", initials: "M" },
+  { name: "Aýlar", status: "Online", initials: "A" },
+  { name: "Maksat", status: "Soňky gezek şu gün", initials: "M" },
+  { name: "Selbi", status: "Soňky gezek düýn", initials: "S" },
 ];
 
-function BrandMark() {
-  return (
-    <View style={styles.brandMark}>
-      <Text style={styles.brandMarkText}>L</Text>
-      <View style={styles.brandDotRow}>
-        <View /><View /><View />
-      </View>
-    </View>
-  );
+function Brand() {
+  return <View style={s.brandRow}><View style={s.logo}><Text style={s.logoLetter}>L</Text><View style={s.logoSpark} /></View><View><Text style={s.brand}>LUNEX</Text><Text style={s.brandSub}>YOUR WORLD. ONE CONNECTION.</Text></View></View>;
 }
-
-function Header({ title, subtitle }: { title: string; subtitle?: string }) {
-  return (
-    <View style={styles.header}>
-      <View style={styles.headerTitleRow}>
-        <BrandMark />
-        <View>
-          <Text style={styles.brandName}>LUNEX</Text>
-          <Text style={styles.headerSubtitle}>{subtitle ?? title}</Text>
-        </View>
-      </View>
-      <Pressable accessibilityRole="button" style={styles.headerAction}>
-        <Text style={styles.headerActionText}>＋</Text>
-      </Pressable>
-    </View>
-  );
+function Header({ subtitle, action }: { subtitle: string; action?: () => void }) {
+  return <View style={s.header}><View><Brand /><Text style={s.headerSubtitle}>{subtitle}</Text></View>{action ? <Pressable onPress={action} style={s.addButton}><Text style={s.addText}>＋</Text></Pressable> : null}</View>;
 }
-
+function Avatar({ initials, online, large }: { initials: string; online?: boolean; large?: boolean }) {
+  return <View style={[s.avatar, large && s.avatarLarge]}><Text style={[s.avatarText, large && s.avatarTextLarge]}>{initials}</Text>{online ? <View style={s.onlineDot} /> : null}</View>;
+}
 function ChatRow({ item }: { item: Chat }) {
-  return (
-    <Pressable style={styles.chatRow} accessibilityRole="button">
-      <View style={styles.avatar}>
-        <Text style={styles.avatarText}>{item.initials}</Text>
-        {item.online ? <View style={styles.onlineDot} /> : null}
-      </View>
-      <View style={styles.chatCopy}>
-        <View style={styles.chatTopLine}>
-          <Text numberOfLines={1} style={styles.chatName}>{item.name}</Text>
-          <Text style={styles.chatTime}>{item.time}</Text>
-        </View>
-        <View style={styles.chatBottomLine}>
-          <Text numberOfLines={1} style={styles.chatMessage}>{item.message}</Text>
-          {item.unread ? <View style={styles.unread}><Text style={styles.unreadText}>{item.unread}</Text></View> : null}
-        </View>
-      </View>
-    </Pressable>
-  );
+  return <Pressable onPress={() => Alert.alert(item.name, "Чаты подключим на следующем этапе разработки.")} style={s.chatRow}><Avatar initials={item.initials} online={item.online} /><View style={s.chatCopy}><View style={s.rowBetween}><Text numberOfLines={1} style={s.chatName}>{item.name}</Text><Text style={s.time}>{item.time}</Text></View><View style={s.rowBetween}><Text numberOfLines={1} style={s.message}>{item.message}</Text>{item.unread ? <View style={s.unread}><Text style={s.unreadText}>{item.unread}</Text></View> : null}</View></View></Pressable>;
+}
+function SectionTitle({ title, detail }: { title: string; detail?: string }) {
+  return <View style={s.sectionHead}><Text style={s.sectionTitle}>{title}</Text>{detail ? <Text style={s.sectionDetail}>{detail}</Text> : null}</View>;
 }
 
 export default function App() {
   const [tab, setTab] = useState<Tab>("Chats");
   const [query, setQuery] = useState("");
+  const [adminOpen, setAdminOpen] = useState(false);
+  const filtered = useMemo(() => CHATS.filter(x => (x.name + x.message).toLowerCase().includes(query.toLowerCase())), [query]);
+  const tabs: Tab[] = ["Chats", "Contacts", "PRIME", "Profile"];
+  const tabNames: Record<Tab, string> = { Chats: "Чаты", Contacts: "Контакты", PRIME: "PRIME", Profile: "Профиль" };
 
-  const filteredChats = useMemo(
-    () => INITIAL_CHATS.filter((chat) => chat.name.toLowerCase().includes(query.toLowerCase())),
-    [query]
-  );
-
-  return (
-    <SafeAreaView style={styles.safe}>
-      <StatusBar barStyle="light-content" backgroundColor={COLORS.background} />
-      <View style={styles.container}>
-        <Header title={tab} subtitle="Your connection. Your world." />
-
-        {tab === "Chats" ? (
-          <>
-            <View style={styles.welcome}>
-              <Text style={styles.welcomeEyebrow}>HOŞ GELDIŇIZ · WELCOME</Text>
-              <Text style={styles.welcomeTitle}>Your people,{"\n"}closer than ever.</Text>
-              <Text style={styles.welcomeBody}>A new way to stay connected with Turkmenistan and the world.</Text>
-            </View>
-            <View style={styles.sectionHeading}>
-              <Text style={styles.sectionTitle}>Messages</Text>
-              <Text style={styles.sectionCount}>{INITIAL_CHATS.length} chats</Text>
-            </View>
-            <View style={styles.searchBox}>
-              <Text style={styles.searchIcon}>⌕</Text>
-              <TextInput
-                value={query}
-                onChangeText={setQuery}
-                placeholder="Search conversations"
-                placeholderTextColor={COLORS.muted}
-                style={styles.searchInput}
-                autoCapitalize="none"
-              />
-            </View>
-            <FlatList
-              data={filteredChats}
-              keyExtractor={(item) => item.id}
-              renderItem={({ item }) => <ChatRow item={item} />}
-              contentContainerStyle={styles.chatList}
-              showsVerticalScrollIndicator={false}
-              ListEmptyComponent={<Text style={styles.empty}>No conversations found.</Text>}
-            />
-          </>
-        ) : tab === "Contacts" ? (
-          <View style={styles.placeholder}>
-            <Text style={styles.placeholderIcon}>◎</Text>
-            <Text style={styles.placeholderTitle}>Your people</Text>
-            <Text style={styles.placeholderBody}>Contacts and friend discovery will live here.</Text>
-          </View>
-        ) : (
-          <View style={styles.placeholder}>
-            <View style={styles.profileAvatar}><Text style={styles.profileInitial}>L</Text></View>
-            <Text style={styles.placeholderTitle}>Your LUNEX profile</Text>
-            <Text style={styles.placeholderBody}>Your name, +993 phone number, photo and status.</Text>
-            <View style={styles.profileTag}><Text style={styles.profileTagText}>PHONE SIGN-IN · +993</Text></View>
-          </View>
-        )}
-
-        <View style={styles.tabBar}>
-          {(["Chats", "Contacts", "Profile"] as Tab[]).map((value) => (
-            <Pressable key={value} onPress={() => setTab(value)} style={styles.tabItem}>
-              <Text style={[styles.tabIcon, tab === value && styles.tabActive]}>{value === "Chats" ? "▤" : value === "Contacts" ? "◎" : "◉"}</Text>
-              <Text style={[styles.tabLabel, tab === value && styles.tabActive]}>{value}</Text>
-            </Pressable>
-          ))}
+  return <SafeAreaView style={s.safe}>
+    <StatusBar barStyle="light-content" backgroundColor={C.bg} />
+    <View style={s.container}>
+      <Header subtitle={adminOpen ? "ADMIN CONTROL CENTER" : tab === "Chats" ? "YOUR CONNECTION. YOUR WORLD." : tabNames[tab].toUpperCase()} action={tab === "Chats" ? () => Alert.alert("Новый чат", "Поиск пользователей подключим на следующем этапе.") : undefined} />
+      {adminOpen ? <ScrollView showsVerticalScrollIndicator={false} contentContainerStyle={s.scrollContent}>
+        <Pressable onPress={() => setAdminOpen(false)} style={s.backButton}><Text style={s.backText}>‹  Назад в профиль</Text></Pressable>
+        <View style={s.adminHero}><Text style={s.eyebrow}>LUNEX • CONTROL</Text><Text style={s.heroTitle}>Панель{"\n"}администратора</Text><Text style={s.body}>Управление Premium и назначенными администраторами.</Text></View>
+        <View style={s.notice}><Text style={s.noticeTitle}>Защита доступа</Text><Text style={s.noticeText}>Это пока макет панели. Настоящие права администратора подключим через защищённый сервер, чтобы никто не мог выдать себе PRIME самостоятельно.</Text></View>
+        <SectionTitle title="Управление PRIME" detail="ДЕМО" />
+        <View style={s.adminCard}><Text style={s.cardTitle}>Найти пользователя</Text><TextInput placeholder="Номер телефона или ID" placeholderTextColor={C.muted} style={s.input} /><Text style={s.fieldLabel}>ВЫБРАТЬ СРОК</Text>
+          <View style={s.durationRow}>{["7 дней", "30 дней", "90 дней", "Навсегда"].map(x => <View key={x} style={s.duration}><Text style={s.durationText}>{x}</Text></View>)}</View>
+          <Pressable onPress={() => Alert.alert("Пока недоступно", "Выдача PRIME заработает после подключения защищённого сервера.")} style={s.primaryButton}><Text style={s.primaryButtonText}>Выдать PRIME</Text></Pressable>
+          <Pressable onPress={() => Alert.alert("Пока недоступно", "Управление подпиской подключим к серверу.")} style={s.secondaryButton}><Text style={s.secondaryButtonText}>Забрать PRIME</Text></Pressable>
         </View>
-        <Text style={styles.prototypeNote}>LUNEX · EARLY DESIGN PREVIEW</Text>
-      </View>
-    </SafeAreaView>
-  );
+        <SectionTitle title="Команда администраторов" />
+        <View style={s.adminCard}><Text style={s.cardTitle}>Назначенные администраторы</Text><Text style={s.body}>Только главный администратор сможет добавлять и удалять администраторов. Здесь появится список команды.</Text><Pressable onPress={() => Alert.alert("Пока недоступно", "Назначение администраторов подключим после настройки входа и сервера.")} style={s.secondaryButton}><Text style={s.secondaryButtonText}>＋  Назначить администратора</Text></Pressable></View>
+      </ScrollView> : tab === "Chats" ? <ScrollView showsVerticalScrollIndicator={false} contentContainerStyle={s.scrollContent}>
+        <View style={s.hero}><Text style={s.eyebrow}>HOŞ GELDIŇIZ  ·  WELCOME</Text><Text style={s.heroTitle}>Closer to the{"\n"}people you love.</Text><Text style={s.body}>One elegant place to stay connected with Turkmenistan and the world.</Text><View style={s.heroFoot}><View style={s.liveDot} /><Text style={s.heroFootText}>MADE TO BRING PEOPLE CLOSER</Text></View></View>
+        <SectionTitle title="Сообщения" detail={CHATS.length + " диалогов"} />
+        <View style={s.searchBox}><Text style={s.searchIcon}>⌕</Text><TextInput value={query} onChangeText={setQuery} placeholder="Поиск по чатам" placeholderTextColor={C.muted} style={s.searchInput} autoCapitalize="none" /></View>
+        {filtered.length ? filtered.map(item => <ChatRow key={item.id} item={item} />) : <Text style={s.empty}>Ничего не найдено</Text>}
+      </ScrollView> : tab === "Contacts" ? <ScrollView contentContainerStyle={s.scrollContent} showsVerticalScrollIndicator={false}>
+        <View style={s.pageIntro}><Text style={s.heroTitle}>Ваши люди.</Text><Text style={s.body}>Друзья и близкие — всегда рядом.</Text></View><SectionTitle title="Контакты" detail={CONTACTS.length + " контакта"} />
+        {CONTACTS.map(c => <View key={c.name} style={s.chatRow}><Avatar initials={c.initials} online={c.status === "Online"} /><View style={s.chatCopy}><Text style={s.chatName}>{c.name}</Text><Text style={s.message}>{c.status}</Text></View><Text style={s.contactArrow}>›</Text></View>)}
+        <View style={s.notice}><Text style={s.noticeTitle}>Поиск друзей</Text><Text style={s.noticeText}>Поиск и приглашения по номеру телефона появятся после подключения регистрации.</Text></View>
+      </ScrollView> : tab === "PRIME" ? <ScrollView contentContainerStyle={s.scrollContent} showsVerticalScrollIndicator={false}>
+        <View style={s.primeCard}><View style={s.primeTop}><Text style={s.eyebrowGold}>EXCLUSIVE MEMBERSHIP</Text><Text style={s.crown}>♛</Text></View><Text style={s.primeWord}>LUNEX</Text><Text style={s.primeName}>PRIME</Text><Text style={s.primeDescription}>Больше индивидуальности. Больше возможностей. Ваш особый стиль общения.</Text><View style={s.primeLine} />
+          {["Эксклюзивные темы оформления", "Особый значок PRIME в профиле", "Коллекция премиальных стикеров", "Дополнительные настройки профиля"].map(x => <View key={x} style={s.featureRow}><Text style={s.featureCheck}>✦</Text><Text style={s.featureText}>{x}</Text></View>)}
+          <View style={s.primeStamp}><Text style={s.primeStampText}>A MORE PERSONAL EXPERIENCE</Text></View>
+        </View><Text style={s.smallNote}>Подписка пока находится в разработке. Оплата и выдача PRIME появятся после подключения сервера.</Text>
+      </ScrollView> : <ScrollView contentContainerStyle={s.scrollContent} showsVerticalScrollIndicator={false}>
+        <View style={s.profileTop}><Avatar initials="L" large /><Text style={s.profileName}>Ваш профиль</Text><Text style={s.body}>Настройте свой профиль LUNEX.</Text><View style={s.phonePill}><Text style={s.phoneText}>PHONE SIGN-IN  ·  +993</Text></View></View>
+        <SectionTitle title="Аккаунт" /><View style={s.settingsCard}><Text style={s.settingTitle}>Номер телефона</Text><Text style={s.settingValue}>Будет добавлен при регистрации</Text><View style={s.separator} /><Text style={s.settingTitle}>Статус подписки</Text><Text style={s.settingValue}>Обычный аккаунт</Text></View>
+        <SectionTitle title="Для команды" /><Pressable onPress={() => setAdminOpen(true)} style={s.adminEntry}><View style={s.adminIcon}><Text style={s.adminIconText}>♛</Text></View><View style={s.chatCopy}><Text style={s.chatName}>Панель администратора</Text><Text style={s.message}>Управление PRIME и администраторами</Text></View><Text style={s.contactArrow}>›</Text></Pressable>
+        <Text style={s.smallNote}>Панель показана как предварительный макет. Доступ будет проверяться сервером после настройки аккаунтов.</Text>
+      </ScrollView>}
+      {!adminOpen ? <View style={s.tabBar}>{tabs.map(value => <Pressable key={value} onPress={() => setTab(value)} style={s.tabItem}><Text style={[s.tabIcon, tab === value && s.active]}>{value === "Chats" ? "▤" : value === "Contacts" ? "◎" : value === "PRIME" ? "♛" : "◉"}</Text><Text style={[s.tabLabel, tab === value && s.active]}>{tabNames[value]}</Text></Pressable>)}</View> : null}
+      <Text style={s.prototype}>LUNEX  •  EARLY ACCESS PREVIEW</Text>
+    </View>
+  </SafeAreaView>;
 }
 
-const styles = StyleSheet.create({
-  safe: { flex: 1, backgroundColor: COLORS.background },
-  container: { flex: 1, paddingHorizontal: 20, paddingTop: 10 },
-  header: { flexDirection: "row", alignItems: "center", justifyContent: "space-between", paddingBottom: 22 },
-  headerTitleRow: { flexDirection: "row", alignItems: "center", gap: 11 },
-  brandMark: { width: 42, height: 42, borderRadius: 14, backgroundColor: COLORS.greenSoft, borderWidth: 1, borderColor: "#267747", alignItems: "center", justifyContent: "center" },
-  brandMarkText: { color: COLORS.green, fontSize: 25, fontWeight: "900", lineHeight: 28 },
-  brandDotRow: { position: "absolute", bottom: 5, right: 5, flexDirection: "row", gap: 2 },
-  brandName: { color: COLORS.white, fontSize: 18, fontWeight: "900", letterSpacing: 3 },
-  headerSubtitle: { color: COLORS.muted, fontSize: 10, marginTop: 2, letterSpacing: 0.5 },
-  headerAction: { width: 40, height: 40, borderRadius: 14, backgroundColor: COLORS.surface2, alignItems: "center", justifyContent: "center" },
-  headerActionText: { color: COLORS.green, fontSize: 27, lineHeight: 30 },
-  welcome: { backgroundColor: COLORS.surface, borderRadius: 24, borderWidth: 1, borderColor: COLORS.border, padding: 20, marginBottom: 25 },
-  welcomeEyebrow: { color: COLORS.green, fontSize: 9, fontWeight: "800", letterSpacing: 1.8, marginBottom: 12 },
-  welcomeTitle: { color: COLORS.white, fontSize: 29, lineHeight: 34, fontWeight: "800", letterSpacing: -0.7 },
-  welcomeBody: { color: COLORS.muted, fontSize: 12, lineHeight: 18, marginTop: 10, maxWidth: 260 },
-  sectionHeading: { flexDirection: "row", alignItems: "center", justifyContent: "space-between", marginBottom: 12 },
-  sectionTitle: { color: COLORS.white, fontSize: 19, fontWeight: "800" },
-  sectionCount: { color: COLORS.muted, fontSize: 11 },
-  searchBox: { flexDirection: "row", alignItems: "center", backgroundColor: COLORS.surface, borderRadius: 14, paddingHorizontal: 13, height: 46, marginBottom: 10, borderWidth: 1, borderColor: COLORS.border },
-  searchIcon: { color: COLORS.green, fontSize: 23, marginRight: 8 },
-  searchInput: { flex: 1, color: COLORS.white, fontSize: 13 },
-  chatList: { paddingBottom: 10 },
-  chatRow: { flexDirection: "row", alignItems: "center", paddingVertical: 13, borderBottomWidth: 1, borderBottomColor: COLORS.border },
-  avatar: { width: 48, height: 48, borderRadius: 18, backgroundColor: COLORS.greenSoft, alignItems: "center", justifyContent: "center", marginRight: 12 },
-  avatarText: { color: COLORS.green, fontSize: 16, fontWeight: "800" },
-  onlineDot: { position: "absolute", width: 11, height: 11, borderRadius: 6, backgroundColor: COLORS.green, right: -1, bottom: -1, borderWidth: 2, borderColor: COLORS.background },
-  chatCopy: { flex: 1 },
-  chatTopLine: { flexDirection: "row", alignItems: "center", justifyContent: "space-between", marginBottom: 5 },
-  chatName: { color: COLORS.white, fontSize: 14, fontWeight: "700", flex: 1, marginRight: 8 },
-  chatTime: { color: COLORS.muted, fontSize: 10 },
-  chatBottomLine: { flexDirection: "row", alignItems: "center", justifyContent: "space-between" },
-  chatMessage: { color: COLORS.muted, fontSize: 11, flex: 1, marginRight: 8 },
-  unread: { minWidth: 19, height: 19, paddingHorizontal: 5, borderRadius: 10, backgroundColor: COLORS.green, alignItems: "center", justifyContent: "center" },
-  unreadText: { color: "#041109", fontSize: 10, fontWeight: "900" },
-  empty: { color: COLORS.muted, textAlign: "center", padding: 25 },
-  placeholder: { flex: 1, alignItems: "center", justifyContent: "center", paddingHorizontal: 30 },
-  placeholderIcon: { color: COLORS.green, fontSize: 54, marginBottom: 15 },
-  placeholderTitle: { color: COLORS.white, fontSize: 22, fontWeight: "800", textAlign: "center" },
-  placeholderBody: { color: COLORS.muted, fontSize: 13, lineHeight: 20, textAlign: "center", marginTop: 9 },
-  profileAvatar: { width: 88, height: 88, borderRadius: 30, backgroundColor: COLORS.greenSoft, alignItems: "center", justifyContent: "center", marginBottom: 18, borderWidth: 1, borderColor: "#267747" },
-  profileInitial: { color: COLORS.green, fontSize: 42, fontWeight: "900" },
-  profileTag: { backgroundColor: COLORS.surface2, borderRadius: 20, paddingHorizontal: 14, paddingVertical: 9, marginTop: 20 },
-  profileTagText: { color: COLORS.green, fontSize: 10, fontWeight: "800", letterSpacing: 1 },
-  tabBar: { flexDirection: "row", backgroundColor: COLORS.surface, borderWidth: 1, borderColor: COLORS.border, borderRadius: 20, paddingVertical: 10, marginTop: 5, marginBottom: 10 },
-  tabItem: { flex: 1, alignItems: "center", gap: 3 },
-  tabIcon: { color: COLORS.muted, fontSize: 19 },
-  tabLabel: { color: COLORS.muted, fontSize: 10, fontWeight: "600" },
-  tabActive: { color: COLORS.green },
-  prototypeNote: { color: "#526158", fontSize: 8, letterSpacing: 2, textAlign: "center", marginBottom: 5 }
+const s = StyleSheet.create({
+  safe: { flex: 1, backgroundColor: C.bg }, container: { flex: 1, paddingHorizontal: 20, paddingTop: 8 },
+  header: { flexDirection: "row", justifyContent: "space-between", alignItems: "center", paddingBottom: 18 },
+  brandRow: { flexDirection: "row", alignItems: "center", gap: 10 }, logo: { width: 40, height: 40, borderRadius: 13, backgroundColor: C.greenDark, borderWidth: 1, borderColor: "#28694D", alignItems: "center", justifyContent: "center" },
+  logoLetter: { color: C.green, fontSize: 25, fontWeight: "900" }, logoSpark: { position: "absolute", width: 5, height: 5, borderRadius: 3, backgroundColor: C.silver, right: 7, top: 7 },
+  brand: { color: C.white, fontSize: 18, fontWeight: "900", letterSpacing: 3 }, brandSub: { color: C.muted, fontSize: 7, letterSpacing: 1.25, marginTop: 3 },
+  headerSubtitle: { color: C.muted, fontSize: 9, letterSpacing: 1.3, marginTop: 8, marginLeft: 50 }, addButton: { width: 40, height: 40, borderRadius: 14, backgroundColor: C.panel2, alignItems: "center", justifyContent: "center", borderWidth: 1, borderColor: C.line }, addText: { color: C.green, fontSize: 25, lineHeight: 29 },
+  scrollContent: { paddingBottom: 16 }, hero: { backgroundColor: C.panel, borderRadius: 26, borderWidth: 1, borderColor: C.line, padding: 21, marginBottom: 24 },
+  eyebrow: { color: C.green, fontSize: 9, fontWeight: "800", letterSpacing: 2, marginBottom: 13 }, heroTitle: { color: C.white, fontSize: 31, lineHeight: 36, fontWeight: "800", letterSpacing: -0.8 },
+  body: { color: C.muted, fontSize: 12, lineHeight: 19, marginTop: 9 }, heroFoot: { flexDirection: "row", alignItems: "center", marginTop: 20, gap: 8 }, liveDot: { width: 6, height: 6, borderRadius: 3, backgroundColor: C.green }, heroFootText: { color: C.silver, fontSize: 8, letterSpacing: 1.3, fontWeight: "700" },
+  sectionHead: { flexDirection: "row", justifyContent: "space-between", alignItems: "center", marginBottom: 12, marginTop: 5 }, sectionTitle: { color: C.white, fontSize: 18, fontWeight: "800" }, sectionDetail: { color: C.muted, fontSize: 10 },
+  searchBox: { flexDirection: "row", alignItems: "center", backgroundColor: C.panel, borderWidth: 1, borderColor: C.line, borderRadius: 15, paddingHorizontal: 13, height: 47, marginBottom: 7 }, searchIcon: { color: C.green, fontSize: 23, marginRight: 9 }, searchInput: { flex: 1, color: C.white, fontSize: 13 },
+  chatRow: { flexDirection: "row", alignItems: "center", paddingVertical: 13, borderBottomWidth: 1, borderBottomColor: C.line }, avatar: { width: 49, height: 49, borderRadius: 18, backgroundColor: C.greenDark, alignItems: "center", justifyContent: "center", marginRight: 12, borderWidth: 1, borderColor: "#24563E" },
+  avatarLarge: { width: 88, height: 88, borderRadius: 30, marginRight: 0, marginBottom: 15 }, avatarText: { color: C.green, fontSize: 16, fontWeight: "800" }, avatarTextLarge: { fontSize: 38 }, onlineDot: { position: "absolute", width: 11, height: 11, borderRadius: 6, backgroundColor: C.green, right: -1, bottom: -1, borderWidth: 2, borderColor: C.bg },
+  chatCopy: { flex: 1 }, rowBetween: { flexDirection: "row", justifyContent: "space-between", alignItems: "center", marginBottom: 4 }, chatName: { color: C.white, fontSize: 14, fontWeight: "700" }, time: { color: C.muted, fontSize: 9 }, message: { color: C.muted, fontSize: 11, flex: 1 },
+  unread: { minWidth: 19, height: 19, borderRadius: 10, paddingHorizontal: 5, backgroundColor: C.green, alignItems: "center", justifyContent: "center" }, unreadText: { color: C.bg, fontSize: 10, fontWeight: "900" }, empty: { color: C.muted, textAlign: "center", padding: 24 },
+  tabBar: { flexDirection: "row", backgroundColor: C.panel, borderWidth: 1, borderColor: C.line, borderRadius: 20, paddingVertical: 10, marginTop: 7, marginBottom: 8 }, tabItem: { flex: 1, alignItems: "center", gap: 4 }, tabIcon: { color: C.muted, fontSize: 18 }, tabLabel: { color: C.muted, fontSize: 9, fontWeight: "600" }, active: { color: C.green }, prototype: { color: "#56645C", fontSize: 7, letterSpacing: 2, textAlign: "center", marginBottom: 4 },
+  pageIntro: { paddingVertical: 20, marginBottom: 8 }, contactArrow: { color: C.muted, fontSize: 25, paddingHorizontal: 8 }, notice: { backgroundColor: "#111C17", borderRadius: 16, borderWidth: 1, borderColor: C.line, padding: 15, marginTop: 18 }, noticeTitle: { color: C.silver, fontSize: 12, fontWeight: "800", marginBottom: 5 }, noticeText: { color: C.muted, fontSize: 11, lineHeight: 17 },
+  primeCard: { backgroundColor: "#111A16", borderRadius: 27, borderWidth: 1, borderColor: "#675B3B", padding: 22, marginTop: 8 }, primeTop: { flexDirection: "row", justifyContent: "space-between", alignItems: "center" }, eyebrowGold: { color: C.gold, fontSize: 9, letterSpacing: 2, fontWeight: "800" }, crown: { color: C.gold, fontSize: 29 },
+  primeWord: { color: C.silver, fontSize: 17, fontWeight: "300", letterSpacing: 7, marginTop: 26 }, primeName: { color: C.gold, fontSize: 42, fontWeight: "900", letterSpacing: 5, marginTop: 1 }, primeDescription: { color: C.silver, fontSize: 12, lineHeight: 19, marginTop: 12 }, primeLine: { height: 1, backgroundColor: "#5A5139", marginVertical: 20 },
+  featureRow: { flexDirection: "row", alignItems: "center", marginBottom: 14, gap: 10 }, featureCheck: { color: C.gold, fontSize: 15 }, featureText: { color: C.white, fontSize: 12 }, primeStamp: { borderWidth: 1, borderColor: "#5A5139", borderRadius: 10, padding: 11, alignItems: "center", marginTop: 8 }, primeStampText: { color: C.gold, fontSize: 8, letterSpacing: 1.6, fontWeight: "700" },
+  smallNote: { color: C.muted, fontSize: 10, lineHeight: 16, marginTop: 13, textAlign: "center" }, profileTop: { alignItems: "center", paddingVertical: 22 }, profileName: { color: C.white, fontSize: 22, fontWeight: "800" }, phonePill: { backgroundColor: C.panel2, borderRadius: 20, paddingHorizontal: 14, paddingVertical: 9, marginTop: 17 }, phoneText: { color: C.green, fontSize: 9, letterSpacing: 1.2, fontWeight: "800" },
+  settingsCard: { backgroundColor: C.panel, borderRadius: 17, borderWidth: 1, borderColor: C.line, padding: 15, marginBottom: 18 }, settingTitle: { color: C.white, fontSize: 12, fontWeight: "700" }, settingValue: { color: C.muted, fontSize: 10, marginTop: 4 }, separator: { height: 1, backgroundColor: C.line, marginVertical: 13 },
+  adminEntry: { flexDirection: "row", alignItems: "center", backgroundColor: C.panel, borderRadius: 17, borderWidth: 1, borderColor: C.line, padding: 13 }, adminIcon: { width: 42, height: 42, borderRadius: 14, backgroundColor: "#302A1C", alignItems: "center", justifyContent: "center", marginRight: 11 }, adminIconText: { color: C.gold, fontSize: 22 },
+  backButton: { paddingVertical: 10 }, backText: { color: C.green, fontSize: 12, fontWeight: "700" }, adminHero: { backgroundColor: C.panel, borderRadius: 23, borderWidth: 1, borderColor: C.line, padding: 20, marginBottom: 15 }, adminCard: { backgroundColor: C.panel, borderRadius: 18, borderWidth: 1, borderColor: C.line, padding: 15, marginBottom: 16 },
+  cardTitle: { color: C.white, fontSize: 14, fontWeight: "800", marginBottom: 12 }, input: { backgroundColor: C.bg, borderWidth: 1, borderColor: C.line, borderRadius: 12, paddingHorizontal: 12, paddingVertical: 12, color: C.white, fontSize: 12 }, fieldLabel: { color: C.muted, fontSize: 8, letterSpacing: 1.5, fontWeight: "800", marginTop: 16, marginBottom: 9 },
+  durationRow: { flexDirection: "row", flexWrap: "wrap", gap: 7 }, duration: { borderWidth: 1, borderColor: C.line, borderRadius: 10, paddingHorizontal: 11, paddingVertical: 9, backgroundColor: C.panel2 }, durationText: { color: C.silver, fontSize: 10 }, primaryButton: { backgroundColor: C.green, borderRadius: 12, padding: 13, alignItems: "center", marginTop: 17 }, primaryButtonText: { color: "#06120C", fontWeight: "900", fontSize: 12 }, secondaryButton: { borderWidth: 1, borderColor: C.line, borderRadius: 12, padding: 12, alignItems: "center", marginTop: 9 }, secondaryButtonText: { color: C.silver, fontWeight: "700", fontSize: 11 },
 });
