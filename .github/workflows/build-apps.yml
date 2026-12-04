@@ -6,6 +6,8 @@ on:
 permissions:
   contents: read
   actions: read
+  pages: write
+  id-token: write
 jobs:
   web:
     name: iPhone web app (PWA artifact)
@@ -25,6 +27,20 @@ jobs:
           name: lunex-iphone-pwa
           path: dist/
           if-no-files-found: error
+      - uses: actions/upload-pages-artifact@v3
+        with:
+          path: dist/
+  deploy:
+    name: Publish iPhone app to GitHub Pages
+    needs: web
+    runs-on: ubuntu-latest
+    environment:
+      name: github-pages
+      url: ${{ steps.deployment.outputs.page_url }}
+    steps:
+      - name: Deploy to GitHub Pages
+        id: deployment
+        uses: actions/deploy-pages@v4
   android:
     name: Android APK
     runs-on: ubuntu-latest
