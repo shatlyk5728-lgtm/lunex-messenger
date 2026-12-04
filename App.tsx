@@ -88,29 +88,29 @@ export default function App() {
   const tabNames: Record<Tab, string> = { Chats: "Чаты", Contacts: "Контакты", PRIME: "PRIME", Profile: "Профиль" };
   const selectedChat = CHATS.find(item => item.id === selectedChatId) ?? CHATS[0];
 
-  if (width >= 980) return <SafeAreaView style={s.desktopSafe}>
-    <StatusBar barStyle="light-content" backgroundColor={C.bg} />
-    <View style={s.desktopShell}>
-      <View style={s.desktopRail}>
-        <View style={s.desktopBrand}><Brand /></View>
-        {(["Chats", "Contacts", "PRIME", "Profile"] as Tab[]).map(value => <Pressable key={value} onPress={() => setTab(value)} style={[s.desktopNav, tab === value && s.desktopNavActive]}><Text style={[s.desktopNavIcon, tab === value && s.active]}>{value === "Chats" ? "▤" : value === "Contacts" ? "◎" : value === "PRIME" ? "♛" : "◉"}</Text><Text style={[s.desktopNavText, tab === value && s.active]}>{tabNames[value]}</Text></Pressable>)}
-        <View style={s.desktopRailBottom}><Avatar initials="L" uri={avatarUri} /><Text style={s.desktopUser}>LUNEX USER</Text></View>
+  if (width >= 980) return <SafeAreaView style={ds.desktopSafe}>
+    <StatusBar barStyle="light-content" />
+    <View style={ds.desktopShell}>
+      <View style={ds.desktopRail}>
+        <View style={ds.desktopBrand}><Brand /></View>
+        {(["Chats", "Contacts", "PRIME", "Profile"] as Tab[]).map(value => <Pressable key={value} onPress={() => setTab(value)} style={[ds.desktopNav, tab === value && ds.desktopNavActive]}><Text style={[ds.desktopNavIcon, tab === value && s.active]}>{value === "Chats" ? "▤" : value === "Contacts" ? "◎" : value === "PRIME" ? "♛" : "◉"}</Text><Text style={[ds.desktopNavText, tab === value && s.active]}>{tabNames[value]}</Text></Pressable>)}
+        <View style={ds.desktopRailBottom}><Avatar initials="L" uri={avatarUri} /><Text style={ds.desktopUser}>LUNEX USER</Text></View>
       </View>
-      <View style={s.desktopListPane}>
-        <View style={s.desktopPaneHeader}><Text style={s.desktopPaneTitle}>{tab === "Chats" ? "Сообщения" : tabNames[tab]}</Text><Pressable style={s.addButton} onPress={() => Alert.alert("Новый чат", "Поиск пользователей появится после подключения сервера.")}><Text style={s.addText}>＋</Text></Pressable></View>
+      <View style={ds.desktopListPane}>
+        <View style={ds.desktopPaneHeader}><Text style={ds.desktopPaneTitle}>{tab === "Chats" ? "Сообщения" : tabNames[tab]}</Text><Pressable style={s.addButton} onPress={() => Alert.alert("Новый чат", "Поиск пользователей появится после подключения сервера.")}><Text style={s.addText}>＋</Text></Pressable></View>
         <View style={s.searchBox}><Text style={s.searchIcon}>⌕</Text><TextInput value={query} onChangeText={setQuery} placeholder="Поиск" placeholderTextColor={C.muted} style={s.searchInput} /></View>
-        {tab === "Chats" ? <ScrollView>{filtered.map(item => <Pressable key={item.id} onPress={() => setSelectedChatId(item.id)} style={[s.desktopChatRow, selectedChatId === item.id && s.desktopChatSelected]}><Avatar initials={item.initials} online={item.online}/><View style={s.chatCopy}><View style={s.rowBetween}><Text style={s.chatName}>{item.name}</Text><Text style={s.time}>{item.time}</Text></View><Text numberOfLines={1} style={s.message}>{item.message}</Text></View></Pressable>)}</ScrollView> : <View style={s.desktopEmpty}><Text style={s.body}>Этот раздел будет доступен здесь.</Text></View>}
+        {tab === "Chats" ? <ScrollView>{filtered.map(item => <Pressable key={item.id} onPress={() => setSelectedChatId(item.id)} style={[ds.desktopChatRow, selectedChatId === item.id && ds.desktopChatSelected]}><Avatar initials={item.initials} online={item.online}/><View style={s.chatCopy}><View style={s.rowBetween}><Text style={s.chatName}>{item.name}</Text><Text style={s.time}>{item.time}</Text></View><Text numberOfLines={1} style={s.message}>{item.message}</Text></View></Pressable>)}</ScrollView> : <View style={ds.desktopEmpty}><Text style={s.body}>Этот раздел будет доступен здесь.</Text></View>}
       </View>
-      <View style={s.desktopConversation}>
-        <View style={s.desktopChatHeader}><Avatar initials={selectedChat.initials} online={selectedChat.online}/><View style={s.chatCopy}><Text style={s.chatName}>{selectedChat.name}</Text><Text style={s.message}>{selectedChat.online ? "в сети" : "был(а) недавно"}</Text></View><Text style={s.desktopHeaderAction}>⌕   ⋮</Text></View>
-        <View style={s.desktopMessages}><View style={s.desktopDay}><Text style={s.desktopDayText}>СЕГОДНЯ</Text></View><View style={s.desktopEmptyChat}><Text style={s.desktopEmptyIcon}>✦</Text><Text style={s.desktopEmptyTitle}>Ваше пространство общения</Text><Text style={s.body}>Выберите диалог и оставайтесь на связи.</Text><Text style={s.desktopDemoNote}>Предпросмотр интерфейса · реальные сообщения подключаются к серверу</Text></View></View>
-        <View style={s.desktopComposer}><Text style={s.desktopComposerIcon}>＋</Text><Text style={s.desktopComposerPlaceholder}>Написать сообщение…</Text><Text style={s.desktopComposerIcon}>☺</Text><View style={s.desktopSend}><Text style={s.desktopSendText}>➤</Text></View></View>
+      <View style={ds.desktopConversation}>
+        <View style={ds.desktopChatHeader}><Avatar initials={selectedChat.initials} online={selectedChat.online}/><View style={s.chatCopy}><Text style={s.chatName}>{selectedChat.name}</Text><Text style={s.message}>{selectedChat.online ? "в сети" : "был(а) недавно"}</Text></View><Text style={ds.desktopHeaderAction}>⌕   ⋮</Text></View>
+        <View style={ds.desktopMessages}><View style={ds.desktopDay}><Text style={ds.desktopDayText}>СЕГОДНЯ</Text></View><View style={ds.desktopEmptyChat}><Text style={ds.desktopEmptyIcon}>✦</Text><Text style={ds.desktopEmptyTitle}>Ваше пространство общения</Text><Text style={s.body}>Выберите диалог и оставайтесь на связи.</Text><Text style={ds.desktopDemoNote}>Предпросмотр интерфейса · реальные сообщения подключаются к серверу</Text></View></View>
+        <View style={ds.desktopComposer}><Text style={ds.desktopComposerIcon}>＋</Text><Text style={ds.desktopComposerPlaceholder}>Написать сообщение…</Text><Text style={ds.desktopComposerIcon}>☺</Text><View style={ds.desktopSend}><Text style={ds.desktopSendText}>➤</Text></View></View>
       </View>
-      <View style={s.desktopInfoPane}><Text style={s.desktopInfoLabel}>ПРОФИЛЬ</Text><View style={s.desktopInfoAvatar}><Avatar initials={selectedChat.initials} large /></View><Text style={s.desktopInfoName}>{selectedChat.name}</Text><Text style={s.desktopInfoStatus}>{selectedChat.online ? "● В сети" : "Недавно был(а) в сети"}</Text><View style={s.desktopInfoDivider}/><Text style={s.desktopInfoLabel}>ИНФОРМАЦИЯ</Text><Text style={s.desktopInfoMuted}>Здесь будут сведения о контакте, общие медиафайлы и настройки чата.</Text><View style={s.desktopInfoCard}><Text style={s.desktopInfoCardTitle}>LUNEX PRIME</Text><Text style={s.desktopInfoMuted}>Особый стиль общения</Text></View><View style={s.desktopInfoFooter}><Text style={s.prototype}>SECURE · PRIVATE · CONNECTED</Text></View></View>
+      <View style={ds.desktopInfoPane}><Text style={ds.desktopInfoLabel}>ПРОФИЛЬ</Text><View style={ds.desktopInfoAvatar}><Avatar initials={selectedChat.initials} large /></View><Text style={ds.desktopInfoName}>{selectedChat.name}</Text><Text style={ds.desktopInfoStatus}>{selectedChat.online ? "● В сети" : "Недавно был(а) в сети"}</Text><View style={ds.desktopInfoDivider}/><Text style={ds.desktopInfoLabel}>ИНФОРМАЦИЯ</Text><Text style={ds.desktopInfoMuted}>Здесь будут сведения о контакте, общие медиафайлы и настройки чата.</Text><View style={ds.desktopInfoCard}><Text style={ds.desktopInfoCardTitle}>LUNEX PRIME</Text><Text style={ds.desktopInfoMuted}>Особый стиль общения</Text></View><View style={ds.desktopInfoFooter}><Text style={s.prototype}>SECURE · PRIVATE · CONNECTED</Text></View></View>
     </View>
   </SafeAreaView>;
   return <SafeAreaView style={s.safe}>
-    <StatusBar barStyle="light-content" backgroundColor={C.bg} />
+    <StatusBar barStyle="light-content" />
     <View style={s.container}>
       <Header subtitle={adminOpen ? "ADMIN CONTROL CENTER" : tab === "Chats" ? "YOUR CONNECTION. YOUR WORLD." : tabNames[tab].toUpperCase()} action={tab === "Chats" ? () => Alert.alert("Новый чат", "Поиск пользователей подключим на следующем этапе.") : undefined} />
       {adminOpen ? <ScrollView showsVerticalScrollIndicator={false} contentContainerStyle={s.scrollContent}>
@@ -190,3 +190,48 @@ const s = StyleSheet.create({
   cardTitle: { color: C.white, fontSize: 14, fontWeight: "800", marginBottom: 12 }, input: { backgroundColor: C.bg, borderWidth: 1, borderColor: C.line, borderRadius: 12, paddingHorizontal: 12, paddingVertical: 12, color: C.white, fontSize: 12 }, fieldLabel: { color: C.muted, fontSize: 8, letterSpacing: 1.5, fontWeight: "800", marginTop: 16, marginBottom: 9 },
   durationRow: { flexDirection: "row", flexWrap: "wrap", gap: 7 }, duration: { borderWidth: 1, borderColor: C.line, borderRadius: 10, paddingHorizontal: 11, paddingVertical: 9, backgroundColor: C.panel2 }, durationText: { color: C.silver, fontSize: 10 }, primaryButton: { backgroundColor: C.green, borderRadius: 12, padding: 13, alignItems: "center", marginTop: 17 }, primaryButtonText: { color: "#06120C", fontWeight: "900", fontSize: 12 }, secondaryButton: { borderWidth: 1, borderColor: C.line, borderRadius: 12, padding: 12, alignItems: "center", marginTop: 9 }, secondaryButtonText: { color: C.silver, fontWeight: "700", fontSize: 11 },
 });
+
+const ds: any = {
+  desktopSafe: { flex: 1, backgroundColor: C.bg },
+  desktopShell: { flex: 1, flexDirection: "row", backgroundColor: C.bg },
+  desktopRail: { width: 190, backgroundColor: C.panel, borderRightWidth: 1, borderRightColor: C.line, padding: 18, justifyContent: "space-between" },
+  desktopBrand: { paddingVertical: 12, marginBottom: 24 },
+  desktopNav: { flexDirection: "row", alignItems: "center", gap: 12, padding: 13, borderRadius: 12, marginBottom: 7 },
+  desktopNavActive: { backgroundColor: C.greenDark },
+  desktopNavIcon: { color: C.muted, fontSize: 18, width: 22, textAlign: "center" },
+  desktopNavText: { color: C.muted, fontSize: 13, fontWeight: "700" },
+  desktopRailBottom: { borderTopWidth: 1, borderTopColor: C.line, paddingTop: 16, flexDirection: "row", alignItems: "center" },
+  desktopUser: { color: C.silver, fontSize: 9, letterSpacing: 1, fontWeight: "800" },
+  desktopListPane: { width: 320, borderRightWidth: 1, borderRightColor: C.line, padding: 16 },
+  desktopPaneHeader: { flexDirection: "row", justifyContent: "space-between", alignItems: "center", marginBottom: 15 },
+  desktopPaneTitle: { color: C.white, fontSize: 21, fontWeight: "800" },
+  desktopChatRow: { flexDirection: "row", alignItems: "center", padding: 11, borderRadius: 14, marginTop: 5 },
+  desktopChatSelected: { backgroundColor: C.panel2, borderWidth: 1, borderColor: C.line },
+  desktopEmpty: { flex: 1, justifyContent: "center", alignItems: "center" },
+  desktopConversation: { flex: 1, minWidth: 300, backgroundColor: "#0B100D" },
+  desktopChatHeader: { height: 76, flexDirection: "row", alignItems: "center", paddingHorizontal: 22, borderBottomWidth: 1, borderBottomColor: C.line, gap: 12 },
+  desktopHeaderAction: { color: C.silver, fontSize: 20, marginLeft: "auto" },
+  desktopMessages: { flex: 1, padding: 22, justifyContent: "center" },
+  desktopDay: { alignSelf: "center", backgroundColor: C.panel2, borderRadius: 12, paddingHorizontal: 13, paddingVertical: 6 },
+  desktopDayText: { color: C.muted, fontSize: 9, letterSpacing: 1.5, fontWeight: "800" },
+  desktopEmptyChat: { alignItems: "center", justifyContent: "center", padding: 30 },
+  desktopEmptyIcon: { color: C.green, fontSize: 34, marginBottom: 12 },
+  desktopEmptyTitle: { color: C.white, fontSize: 19, fontWeight: "800" },
+  desktopDemoNote: { color: C.muted, fontSize: 10, marginTop: 18, textAlign: "center" },
+  desktopComposer: { height: 66, margin: 18, paddingHorizontal: 15, borderRadius: 18, backgroundColor: C.panel, borderWidth: 1, borderColor: C.line, flexDirection: "row", alignItems: "center", gap: 14 },
+  desktopComposerIcon: { color: C.muted, fontSize: 20 },
+  desktopComposerPlaceholder: { color: C.muted, fontSize: 13, flex: 1 },
+  desktopSend: { width: 38, height: 38, borderRadius: 13, backgroundColor: C.green, alignItems: "center", justifyContent: "center" },
+  desktopSendText: { color: C.bg, fontSize: 18, fontWeight: "900" },
+  desktopInfoPane: { width: 240, backgroundColor: C.panel, borderLeftWidth: 1, borderLeftColor: C.line, padding: 18, alignItems: "center" },
+  desktopInfoLabel: { color: C.muted, fontSize: 9, letterSpacing: 1.7, fontWeight: "800", alignSelf: "flex-start", marginBottom: 16 },
+  desktopInfoAvatar: { marginTop: 20, alignItems: "center" },
+  desktopInfoName: { color: C.white, fontSize: 16, fontWeight: "800", marginTop: 4 },
+  desktopInfoStatus: { color: C.green, fontSize: 10, marginTop: 6 },
+  desktopInfoDivider: { height: 1, backgroundColor: C.line, alignSelf: "stretch", marginVertical: 20 },
+  desktopInfoMuted: { color: C.muted, fontSize: 10, lineHeight: 16, alignSelf: "flex-start" },
+  desktopInfoCard: { alignSelf: "stretch", backgroundColor: C.panel2, borderRadius: 13, borderWidth: 1, borderColor: C.line, padding: 13, marginTop: 20 },
+  desktopInfoCardTitle: { color: C.gold, fontSize: 11, fontWeight: "900", marginBottom: 6 },
+  desktopInfoFooter: { flex: 1, justifyContent: "flex-end", paddingBottom: 10 },
+};
+
