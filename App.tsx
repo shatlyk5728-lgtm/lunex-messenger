@@ -52,6 +52,8 @@ function SectionTitle({ title, detail }: { title: string; detail?: string }) {
 }
 
 export default function App() {
+  const { width } = useWindowDimensions();
+  const [selectedChatId, setSelectedChatId] = useState("1");
   const [tab, setTab] = useState<Tab>("Chats");
   const [query, setQuery] = useState("");
   const [adminOpen, setAdminOpen] = useState(false);
@@ -84,6 +86,7 @@ export default function App() {
   const filtered = useMemo(() => CHATS.filter(x => (x.name + x.message).toLowerCase().includes(query.toLowerCase())), [query]);
   const tabs: Tab[] = ["Chats", "Contacts", "PRIME", "Profile"];
   const tabNames: Record<Tab, string> = { Chats: "Чаты", Contacts: "Контакты", PRIME: "PRIME", Profile: "Профиль" };
+  const selectedChat = CHATS.find(item => item.id === selectedChatId) ?? CHATS[0];
 
   if (width >= 980) return <SafeAreaView style={s.desktopSafe}>
     <StatusBar barStyle="light-content" backgroundColor={C.bg} />
